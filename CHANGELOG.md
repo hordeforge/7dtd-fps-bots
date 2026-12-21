@@ -22,7 +22,29 @@ Cutting a release, in this order:
    `ModInfo.xml`, that has no notes in this file, that carries a second
    release tag on one commit, or that moves a tag already published. A
    published version is immutable, so a rebuild that has to change anything
-   is a new version, not a moved tag.
+  is a new version, not a moved tag.
+
+## [0.11.0] - 2026-12-21
+
+### Changed
+
+- Retargeted to 7 Days to Die V3.5.0 b16 (dedicated buildid `27247313`,
+  depot manifest `6598697385532241772`, `Assembly-CSharp.dll` sha256
+  `1c29d6724fb11d904658e9b3a866243f160f1810b9e2a4d4d861612a48fe667a`,
+  11809792 bytes). The stock names the mod relies on are unchanged in
+  V3.5.0 `Data/Config` (`zombieSoldier` body, the three fallback classes, the
+  six `LoadoutPool` weapons), and the mod builds, patches, loads the neural
+  champion, and spawns 6/6 DM bots on the new install.
+- Live acceptance on V3.5.0 repeats the b18 and V3.4.0 result: bots target
+  each other and enter Attack with burst counters cycling, but no hit lands
+  and no horizontal movement is observed. `EntityAlive.DamageEntity` is
+  byte-identical to b18 and V3.4.0 (591 bytes, including the
+  `FriendlyFireCheck` early-out that returns -1), so V3.5.0 did not change
+  the refusal; the no-player run also had unstreamed chunks. Evidence,
+  hashes and IL: `docs/research/REPORT-2026-12-21-v350-live.md`; the V3.4.0
+  and b18 runs stay in `docs/research/REPORT-2026-11-05-v340-live.md` and
+  `docs/research/REPORT-2026-11-05-b18-live.md`. No source change beyond the
+  version declaration.
 
 ## [0.10.0] - 2026-11-05
 
