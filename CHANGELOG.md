@@ -24,6 +24,14 @@ Cutting a release, in this order:
    published version is immutable, so a rebuild that has to change anything
   is a new version, not a moved tag.
 
+## [Unreleased]
+
+### Changed
+
+- `make lint-webui` type checks and lints the panel source with Bun 1.5's `bun check` and
+  `bun lint` under the same rules, replacing the oxlint and oxlint-tsgolint downloads. tsc still
+  compiles the shipped `bundle.js`. CI pins Bun 1.5.0.
+
 ## [0.11.0] - 2026-12-21
 
 ### Changed

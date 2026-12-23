@@ -17,7 +17,7 @@ jobs:
       # actions/checkout v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # actions/cache v4.3.0: bunx downloads (vnu-jar, typescript, terser,
-      # oxlint, tsgolint, oxlint-standards) land in bun's package cache, and
+      # oxlint-standards) land in bun's package cache, and
       # lint-webui.sh's own tool cache is ~/.cache/clanker. Both are additive
       # caches keyed by the pinned versions in scripts/*.sh; restore-keys keeps
       # old entries so a version bump only fetches the delta. (~/.npm/_npx is
@@ -39,9 +39,11 @@ jobs:
           source scripts/tool-versions.sh
           uv tool install "ruff==$RUFF_VERSION"
           uv tool install "yamllint==$YAMLLINT_VERSION"
-      # The lint scripts run oxlint, tsc, terser and vnu through bunx at pinned
-      # versions; the runner preinstalls node, but not bun.
+      # The lint scripts run bun check and bun lint, so the bun version sets the
+      # rules; tsc, terser and vnu come through bunx at pinned versions.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
       - run: make check
       # C# analysis gate: scripts/test-idempotency.sh compiles pure-BCL sources
       # with mcs -warnaserror (warnings are errors, same contract as build) and

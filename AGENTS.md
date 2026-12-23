@@ -42,7 +42,7 @@ not C#; `scripts/build.sh` compiles it into the shipped `Mods/BotMod/WebMod/`.
 
 ## Commands
 
-- `make check` is what CI runs: shellcheck, yamllint, vnu HTML lint, tsc + oxlint +
+- `make check` is what CI runs: shellcheck, yamllint, vnu HTML lint, bun check + bun lint +
   committed-bundle freshness, ruff, and `make test-recovery` (the backup/verify/
   restore drill in `scripts/test-state-recovery.sh`, no game install needed).
   `make preflight` names the tools it needs;

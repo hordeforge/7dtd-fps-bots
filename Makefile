@@ -23,7 +23,7 @@ Targets:
   make ci           everything CI runs: make check then make test
   make package      reproducible zip of dist/BotMod -> dist/BotMod-<version>.zip (needs zip; run build first)
   make verify-reproducible  build the payload twice (second time from another path) and package twice, then compare bytes
-  make check        what CI runs: shellcheck + yamllint + vnu HTML lint + tsc/oxlint/bundle freshness + backup/restore drill
+  make check        what CI runs: shellcheck + yamllint + vnu HTML lint + type check/lint/bundle freshness + backup/restore drill
   make coverage     line coverage of the pure-BCL suites into coverage.cobertura.xml (needs the dotnet SDK + dotnet-coverage; self-skips without them)
   make preflight    name the tools `make check` needs (shellcheck, yamllint, java, bun, ruff, curl)
                     and fail on a ruff or yamllint that is not the CI pin
@@ -31,7 +31,7 @@ Targets:
   make lint-python  ruff defect-class gate over tools/ga + scripts (config: ruff.toml)
   make lint-yaml    yamllint over the CI workflows (config: .yamllint.yml, --strict)
   make lint-html    Nu HTML checker over shipped/generated HTML (needs java; tools via bunx)
-  make lint-webui   tsc strict type-check, oxlint, committed-bundle freshness gate (needs bun/bunx)
+  make lint-webui   strict bun check, bun lint, committed-bundle freshness gate (needs bun 1.5)
   make install      copy dist/BotMod into the dedicated server's Mods dir
   make uninstall    remove Mods/BotMod from the server (snapshots operator config first)
   make backup       snapshot operator config + champion weights into backups/<utc>/

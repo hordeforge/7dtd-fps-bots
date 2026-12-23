@@ -15,7 +15,7 @@
 # bundle.js against exactly this transformation of a fresh tsc run.
 #
 # terser comes from bunx, pinned by TERSER_VERSION in scripts/tool-versions.sh
-# (same contract as tsc/oxlint/vnu). Requires: bun (bunx).
+# (same contract as tsc/vnu). Requires: bun (bunx).
 
 set -euo pipefail
 # This step produces the shipped bundle.js, and its bytes are compared against

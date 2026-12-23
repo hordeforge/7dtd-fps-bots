@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Lint the BotMod WebMod TypeScript (Source/BotMod/WebMod/bundle.ts) with tsc
-# and oxlint against the anti-slop + strict rule set in .oxlintrc.jsonc, then
+# Lint the BotMod WebMod TypeScript (Source/BotMod/WebMod/bundle.ts) with
+# Bun's type checker and linter against the anti-slop + strict rule set in .oxlintrc.jsonc, then
 # check the committed bundle.js is fresh (a .ts edit that was not compiled
 # fails the gate). Part of `make check` (target: lint-webui).
 #
-#   1. tsc --noEmit: the type gate (per WebMod/tsconfig.json, strict).
-#   2. oxlint over bundle.ts with the anti-slop rule set in .oxlintrc.jsonc
+#   1. bun check: the type gate (per WebMod/tsconfig.json, strict).
+#   2. bun lint over bundle.ts with the anti-slop rule set in .oxlintrc.jsonc
 #      (warnings fail via --deny-warnings).
 #   3. Freshness: the committed bundle.js must equal a fresh compilation
 #      minified through scripts/webmod-minify.sh, so a .ts edit that was not
@@ -14,14 +14,14 @@
 #      budget (14 KiB for the bundle, 12 KiB for the stylesheet), because the
 #      stock webserver serves both uncompressed.
 #
-# tsc/oxlint run through bunx pinned by the versions in scripts/tool-versions.sh
+# tsc (the emit) runs through bunx, pinned with the lint plugins by the versions in scripts/tool-versions.sh
 # (sourced below; environment overrides win). That file is the single source
 # of truth, so build.sh and this freshness gate cannot drift apart: the gate
 # compares the committed bundle.js against a compile with the exact tsc that
 # built the shipped artifact.
-# Override locally: TSC_VERSION=5.9.3 OXLINT_VERSION=1.79.0 bash scripts/lint-webui.sh
+# Override locally: TSC_VERSION=5.9.3 bash scripts/lint-webui.sh
 #
-# Requires: bun (bunx).
+# Requires: bun 1.5 or later (bun check, bun lint, bunx).
 
 set -euo pipefail
 # The freshness check below compares bytes against a committed bundle.js that
@@ -36,14 +36,13 @@ cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/clanker/oxlint-standards"
 webmod_dir="$root/Source/BotMod/WebMod"
 
 # 1. Type check (per WebMod/tsconfig.json, strict).
-bunx -p "typescript@$TSC_VERSION" tsc -p "$webmod_dir/tsconfig.json" --noEmit
+bun check --no-script -p "$webmod_dir/tsconfig.json"
 
-# 2. Lint the source with oxlint. The @rikalabs plugin, the vendored
+# 2. Lint the source with bun lint. The @rikalabs plugin and the vendored
 #    dmmulroy/anti-slop plugin source (pinned by ANTI_SLOP_SHA and checked
 #    against ANTI_SLOP_SHA256; the project is vendored source, not an npm
-#    package), and oxlint-tsgolint (the type-aware
-#    backend, see options.typeAware in .oxlintrc.jsonc) are fetched into the
-#    cache (no-op when the pinned versions are already present) and oxlint runs
+#    package) are fetched into the cache (no-op when the pinned versions are
+#    already present) and the linter runs
 #    next to them because jsPlugins resolve relative to the config file's
 #    directory; a copy of the config is placed there each run. The pinned
 #    packages are installed with one additive `bun add` invocation: it merges
@@ -81,7 +80,7 @@ if [ ! -f "$archive" ]; then
   mv "$archive.part" "$archive"
 fi
 verify_archive "$archive" || exit 1
-# The digest covers the archive, not the tree oxlint loads, so the tree is
+# The digest covers the archive, not the tree the linter loads, so the tree is
 # rebuilt from the verified archive on every run: a hand-edited, truncated or
 # otherwise tampered anti-slop-src is replaced instead of linted against.
 # Extracting next to the live directory and swapping it in keeps a failed
@@ -96,17 +95,14 @@ mv "$cache_dir/anti-slop-src.new" "$cache_dir/anti-slop-src"
 [ -f "$cache_dir/package.json" ] || printf '{"type":"module"}\n' > "$cache_dir/package.json"
 ( cd "$cache_dir" && bun add --silent \
     "@rikalabs/oxlint-standards@$OXLINT_STANDARDS_VERSION" \
-    "oxlint-tsgolint@$OXLINT_TSGOLINT_VERSION" \
     "@oxlint/plugins@$OXLINT_PLUGINS_VERSION" ) >/dev/null 2>&1 || {
-  echo "BotMod: lint-webui: could not install @rikalabs/oxlint-standards@$OXLINT_STANDARDS_VERSION + oxlint-tsgolint@$OXLINT_TSGOLINT_VERSION + @oxlint/plugins@$OXLINT_PLUGINS_VERSION into $cache_dir (offline?)" >&2
+  echo "BotMod: lint-webui: could not install @rikalabs/oxlint-standards@$OXLINT_STANDARDS_VERSION + @oxlint/plugins@$OXLINT_PLUGINS_VERSION into $cache_dir (offline?)" >&2
   exit 1
 }
 cp "$root/.oxlintrc.jsonc" "$cache_dir/oxlintrc.jsonc"
 (
   cd "$cache_dir"
-  # tsgolint is not on the user's PATH; oxlint finds it via PATH lookup.
-  PATH="$cache_dir/node_modules/.bin:$PATH" \
-    bunx "oxlint@$OXLINT_VERSION" --config oxlintrc.jsonc --deny-warnings "$webmod_dir/bundle.ts"
+  bun lint --no-script --config oxlintrc.jsonc --deny-warnings "$webmod_dir/bundle.ts"
 )
 
 # 3. Freshness: the committed bundle.js must equal a fresh compile run through
@@ -140,4 +136,4 @@ if [ "$css_size" -gt "$css_max_bytes" ]; then
   echo "BotMod: lint-webui: styling.css is $css_size bytes, over the $css_max_bytes wire budget. Trim before adding." >&2
   exit 1
 fi
-echo "BotMod: lint-webui: tsc type-check, oxlint, bundle freshness, and wire budget (bundle.js $js_size/$js_max_bytes, styling.css $css_size/$css_max_bytes bytes) ok"
+echo "BotMod: lint-webui: type check, lint, bundle freshness, and wire budget (bundle.js $js_size/$js_max_bytes, styling.css $css_size/$css_max_bytes bytes) ok"

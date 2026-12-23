@@ -350,7 +350,7 @@ make test SUITE=lcg # one suite (SUITE="lcg bottext" for several)
 make build         # full build: BotMod.dll + web bundle into dist/BotMod
 make package       # reproducible zip of dist/BotMod -> dist/BotMod-<version>.zip
 make verify-reproducible  # build and package twice, then compare bytes
-make check         # what CI runs (preflight, shellcheck, yamllint, vnu HTML lint, tsc/oxlint/bundle freshness, ruff, test-recovery)
+make check         # what CI runs (preflight, shellcheck, yamllint, vnu HTML lint, type check/lint/bundle freshness, ruff, test-recovery)
 make ci            # the full local gate: make check then make test
 make coverage      # line coverage of the pure-BCL suites (needs the dotnet SDK + dotnet-coverage)
 ```

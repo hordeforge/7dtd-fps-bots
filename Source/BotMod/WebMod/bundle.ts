@@ -8,7 +8,7 @@
 // sharing the global scope, and a bare top-level const (e.g. modId) collides
 // across mods (SyntaxError kills the later bundle's registration).
 //
-// Lint: scripts/lint-webui.sh (tsc --strict + oxlint with the anti-slop +
+// Lint: scripts/lint-webui.sh (strict bun check + bun lint with the anti-slop +
 // strict rule set in .oxlintrc.jsonc, plus a bundle freshness gate).
 ((): void => {
 
