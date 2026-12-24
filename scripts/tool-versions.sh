@@ -39,6 +39,11 @@
 # lockstep with the locally installed ruff so local runs and CI enforce the
 # same rule set and fixes (ruff.toml documents the selected rules).
 : "${RUFF_VERSION:=0.17.8}"
+# Python type gate (scripts/lint-types.sh). tools/ga/requirements.txt holds
+# ranges, so the date fixes which package versions the check resolves to.
+: "${TY_VERSION:=1.5.0}"
+: "${TYPES_PYTHON_VERSION:=3.12}"
+: "${TYPES_EXCLUDE_NEWER:=2026-12-24T00:00:00Z}"
 # CI workflow lint gate (make lint-yaml / .github/workflows/ci.yml). Same
 # lockstep contract as ruff above: CI installs the pin, the config that shapes
 # the finding set is .yamllint.yml.
@@ -47,4 +52,5 @@
 export TSC_VERSION TERSER_VERSION OXLINT_STANDARDS_VERSION \
   OXLINT_PLUGINS_VERSION ANTI_SLOP_SHA \
   ANTI_SLOP_SHA256 VNU_VERSION \
-  RUFF_VERSION YAMLLINT_VERSION
+  RUFF_VERSION TY_VERSION TYPES_PYTHON_VERSION TYPES_EXCLUDE_NEWER \
+  YAMLLINT_VERSION

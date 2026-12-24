@@ -8,7 +8,7 @@ SCRIPTS := $(ROOT)/scripts
 # installed: every script here needs one anyway.
 SHELL := $(shell command -v bash)
 .DEFAULT_GOAL := help
-.PHONY: help build build-mcs test test-list ci package verify-reproducible install uninstall backup backup-status restore verify-snapshot test-recovery clean coverage lint-html lint-webui lint-shell lint-python lint-yaml check preflight
+.PHONY: help build build-mcs test test-list ci package verify-reproducible install uninstall backup backup-status restore verify-snapshot test-recovery clean coverage lint-html lint-webui lint-shell lint-python lint-types lint-yaml check preflight
 
 # build needs the game's Managed DLLs (see scripts/build.sh for the two paths
 # it probes and the SEVENDTD_DS_DIR / SEVENDTD_GAME_DIR overrides).
@@ -23,12 +23,13 @@ Targets:
   make ci           everything CI runs: make check then make test
   make package      reproducible zip of dist/BotMod -> dist/BotMod-<version>.zip (needs zip; run build first)
   make verify-reproducible  build the payload twice (second time from another path) and package twice, then compare bytes
-  make check        what CI runs: shellcheck + yamllint + vnu HTML lint + type check/lint/bundle freshness + backup/restore drill
+  make check        what CI runs: shellcheck + yamllint + vnu HTML lint + panel type check/lint/bundle freshness + ruff + Python types + backup/restore drill
   make coverage     line coverage of the pure-BCL suites into coverage.cobertura.xml (needs the dotnet SDK + dotnet-coverage; self-skips without them)
-  make preflight    name the tools `make check` needs (shellcheck, yamllint, java, bun, ruff, curl)
+  make preflight    name the tools `make check` needs (shellcheck, yamllint, java, bun, ruff, uv, curl)
                     and fail on a ruff or yamllint that is not the CI pin
   make lint-shell   shellcheck over scripts/*.sh
   make lint-python  ruff defect-class gate over tools/ga + scripts (config: ruff.toml)
+  make lint-types   uv check (ty) over the same Python, with tools/ga/requirements.txt installed
   make lint-yaml    yamllint over the CI workflows (config: .yamllint.yml, --strict)
   make lint-html    Nu HTML checker over shipped/generated HTML (needs java; tools via bunx)
   make lint-webui   strict bun check, bun lint, committed-bundle freshness gate (needs bun 1.5)
@@ -80,12 +81,14 @@ lint-shell:
 	shellcheck "$(SCRIPTS)"/*.sh
 lint-python:
 	ruff check .
+lint-types:
+	bash "$(SCRIPTS)/lint-types.sh"
 lint-yaml:
 	yamllint -c "$(ROOT)/.yamllint.yml" --strict "$(ROOT)/.github/workflows"
 
 preflight:
 	@missing=""; \
-	for tool in shellcheck yamllint java bun ruff curl; do \
+	for tool in shellcheck yamllint java bun ruff uv curl; do \
 	  command -v "$$tool" > /dev/null || missing="$$missing $$tool"; \
 	done; \
 	if [ -n "$$missing" ]; then \
@@ -105,7 +108,7 @@ preflight:
 	    exit 1; \
 	  fi; \
 	done
-check: preflight lint-shell lint-yaml lint-html lint-webui lint-python test-recovery
+check: preflight lint-shell lint-yaml lint-html lint-webui lint-python lint-types test-recovery
 coverage:
 	bash "$(SCRIPTS)/coverage-cs.sh"
 install:

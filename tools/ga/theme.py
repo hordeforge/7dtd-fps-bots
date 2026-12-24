@@ -15,6 +15,11 @@ viz.py read the constants below, never a hex of their own.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from matplotlib.typing import RcKeyType
+
 # Terminal face (brand --term-*).
 BG = "#101418"
 SURFACE = "#1a2129"
@@ -103,7 +108,7 @@ FAVICON = (
 )
 
 
-def chart_rc() -> dict[str, object]:
+def chart_rc() -> dict[RcKeyType, Any]:
     """matplotlib rcParams for every GA chart: the terminal plate and ink.
     Callers apply it with plt.rcParams.update(theme.chart_rc()) after import."""
     return {

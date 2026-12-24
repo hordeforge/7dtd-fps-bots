@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # actions/cache v4.3.0: bunx downloads (vnu-jar, typescript, terser,
       # oxlint-standards) land in bun's package cache, and
-      # lint-webui.sh's own tool cache is ~/.cache/clanker. Both are additive
+      # lint-webui.sh and lint-types.sh keep theirs in ~/.cache/clanker. Both are additive
       # caches keyed by the pinned versions in scripts/*.sh; restore-keys keeps
       # old entries so a version bump only fetches the delta. (~/.npm/_npx is
       # npx's cache and this repo has no npm step, so caching it saved nothing.)

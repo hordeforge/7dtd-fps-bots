@@ -8,7 +8,7 @@ they do.
 ## Prerequisites
 
 `make preflight` names what `make check` needs and fails with the missing ones:
-shellcheck, yamllint, java, bun, curl, and ruff at the version pinned in
+shellcheck, yamllint, java, bun, uv, curl, and ruff at the version pinned in
 `scripts/tool-versions.sh`. Install the pins the way CI does:
 
 ```bash

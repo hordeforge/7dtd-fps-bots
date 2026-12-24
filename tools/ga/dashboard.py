@@ -284,7 +284,7 @@ if (typeof IntersectionObserver === "function") {
 </script>""")
 
     # Run table
-    rows = []
+    rows: list[tuple[str, ...]] = []
     for run in runs:
         cfg = run_cfg(run)
         _, _, _, _, _, held = load_run_csv(run)
@@ -292,7 +292,7 @@ if (typeof IntersectionObserver === "function") {
         # A key the run config never wrote reads as "n/a", never as a value:
         # `None` in a results table is indistinguishable from a measured zero.
         rows.append((run.name,
-                     *("n/a" if cfg.get(k) is None else cfg.get(k)
+                     *("n/a" if cfg.get(k) is None else str(cfg.get(k))
                        for k in ("pop", "gens", "curriculum", "islands")),
                      f"{heldv[-1]:.2f}" if heldv else "n/a"))
     rows.sort(key=lambda r: float(r[5]) if r[5] != "n/a" else 0, reverse=True)
@@ -303,7 +303,7 @@ if (typeof IntersectionObserver === "function") {
         # a crafted run name must not execute in the browser of whoever opens the
         # generated dashboard.
         for r in rows:
-            cells = "".join(f'<td{NUMERIC_ATTR if i in NUMERIC_COLS else ""}>{html.escape(str(c))}</td>'
+            cells = "".join(f'<td{NUMERIC_ATTR if i in NUMERIC_COLS else ""}>{html.escape(c)}</td>'
                             for i, c in enumerate(r))
             chunks.append(f"<tr>{cells}</tr>")
         chunks.append("</tbody></table></div></section>")

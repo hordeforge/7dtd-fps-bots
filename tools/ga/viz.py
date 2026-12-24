@@ -155,7 +155,7 @@ def draw(w, hidden, inputs, title: str, out: Path, traces=None, dpi=theme.CHART_
     ax3.grid(True, axis="y", alpha=0.15)
 
     fig.suptitle("BotNeuralBrain: topology + weights + activations", fontsize=9, color=theme.CHART_INK, y=0.995)
-    fig.tight_layout(rect=[0, 0, 1, 0.97])
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(out, dpi=dpi)
     plt.close(fig)
     print(f"net viz -> {out}")

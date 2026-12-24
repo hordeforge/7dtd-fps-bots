@@ -27,12 +27,10 @@ try:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    import numpy as np
     plt.rcParams.update(theme.chart_rc())
     HAS_MPL = True
 except ImportError:
     HAS_MPL = False
-    np = None  # type: ignore[assignment]
 
 # theme.py owns the tokens; the charts and the HTML page take the same values
 # so a chart and the page it sits on cannot drift apart. CAB is the secondary
@@ -166,7 +164,7 @@ def weight_hist(run_dir: Path) -> bytes | None:
     fig, ax = plt.subplots(figsize=(9, 2.6))
     ax.hist(w, bins=28, color=CAB, alpha=0.88, edgecolor=theme.CHART_BG, lw=0.6)
     ax.set_xlabel("weight value"); ax.set_ylabel("count")
-    ax.set_title(f"Weight histogram: best of gen {last.get('gen', '?')}  (W={len(w)}, mean {np.mean(w):+.3f} σ {np.std(w):.3f})")
+    ax.set_title(f"Weight histogram: best of gen {last.get('gen', '?')}  (W={len(w)}, mean {w.mean():+.3f} σ {w.std():.3f})")
     ax.grid(True, axis="y", alpha=0.18)
     fig.tight_layout()
     return optimized_png_bytes(fig)
