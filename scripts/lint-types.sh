@@ -13,5 +13,6 @@ uv pip install --quiet --python "$venv/bin/python" \
   --exclude-newer "$TYPES_EXCLUDE_NEWER" -r "$root/tools/ga/requirements.txt"
 
 cd "$root"
-uv check --no-project --python "$venv/bin/python" --ty-version "$TY_VERSION" \
+# VIRTUAL_ENV, not --python: that resolves to the base interpreter and its packages.
+VIRTUAL_ENV="$venv" uv check --no-project --ty-version "$TY_VERSION" \
   --preview-features check-command
