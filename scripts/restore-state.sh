@@ -88,7 +88,7 @@ while read -r digest name; do
     missing=1
     continue
   fi
-  if ! (cd "$SNAP" && "${SHA[@]}" "$name" | grep -q "^$digest "); then
+  if ! grep -q "^$digest " < <(cd "$SNAP" && "${SHA[@]}" "$name"); then
     echo "CORRUPT: $name (digest mismatch)" >&2
     missing=1
   fi

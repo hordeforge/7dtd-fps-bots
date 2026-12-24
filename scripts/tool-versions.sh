@@ -38,7 +38,7 @@
 # Python analysis gate (make lint-python / .github/workflows/ci.yml). Keep in
 # lockstep with the locally installed ruff so local runs and CI enforce the
 # same rule set and fixes (ruff.toml documents the selected rules).
-: "${RUFF_VERSION:=0.16.4}"
+: "${RUFF_VERSION:=0.17.8}"
 # CI workflow lint gate (make lint-yaml / .github/workflows/ci.yml). Same
 # lockstep contract as ruff above: CI installs the pin, the config that shapes
 # the finding set is .yamllint.yml.

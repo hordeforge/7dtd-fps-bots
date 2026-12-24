@@ -31,6 +31,8 @@ Cutting a release, in this order:
 - `make lint-webui` type checks and lints the panel source with Bun 1.5's `bun check` and
   `bun lint` under the same rules, replacing the oxlint and oxlint-tsgolint downloads. tsc still
   compiles the shipped `bundle.js`. CI pins Bun 1.5.0.
+- ruff moves to 0.17.8, and the scripts pass shellcheck 0.12: copies say how they treat symlinks
+  (`cp -RP`), and the snapshot check in `restore-state.sh` no longer depends on pipe timing.
 
 ## [0.11.0] - 2026-12-21
 
