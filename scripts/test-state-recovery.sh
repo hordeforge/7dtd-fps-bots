@@ -106,7 +106,7 @@ if [[ -f "$dst/Mods/BotMod/Config/botmod.json.bak" ]]; then ok ".bak restored to
 
 check "verification fails on a tampered file"
 tampered="$work/tampered"
-cp -r "$snap" "$tampered"
+cp -RP "$snap" "$tampered"
 printf 'corrupted\n' >> "$tampered/botmod.json"
 expect_fail "tampered config rejected" \
   env SEVENDTD_DS_DIR="$src" bash "$RESTORE" "$tampered"
@@ -114,7 +114,7 @@ if grep -q "CORRUPT" "$work/out"; then ok "CORRUPT reported"; else fail "tampere
 
 check "verification fails on a file missing from the snapshot"
 missing="$work/missing-file"
-cp -r "$snap" "$missing"
+cp -RP "$snap" "$missing"
 rm -f "$missing/botmod.json"
 expect_fail "absent file rejected" \
   env SEVENDTD_DS_DIR="$src" bash "$RESTORE" "$missing"
@@ -122,14 +122,14 @@ if grep -q "MISSING" "$work/out"; then ok "MISSING reported"; else fail "truncat
 
 check "verification fails on an unlisted file, so a snapshot cannot grow unnoticed"
 extra="$work/unlisted"
-cp -r "$snap" "$extra"
+cp -RP "$snap" "$extra"
 printf 'stray\n' > "$extra/surprise.json"
 expect_fail "unlisted file rejected" \
   env SEVENDTD_DS_DIR="$src" bash "$RESTORE" "$extra"
 
 check "a snapshot with no MANIFEST is refused"
 noManifest="$work/no-manifest"
-cp -r "$snap" "$noManifest"
+cp -RP "$snap" "$noManifest"
 rm -f "$noManifest/MANIFEST"
 expect_fail "MANIFEST-less snapshot rejected" \
   env SEVENDTD_DS_DIR="$src" bash "$RESTORE" "$noManifest"
@@ -263,7 +263,7 @@ expect_ok "verify passes on the substituted snapshot" \
 
 check "a snapshot holding a zero-byte config is refused, not installed over a good one"
 emptycfg="$work/empty-config-snapshot"
-cp -r "$bsnap" "$emptycfg"
+cp -RP "$bsnap" "$emptycfg"
 : > "$emptycfg/botmod.json"
 (
   cd "$emptycfg"
@@ -294,7 +294,7 @@ expect_fail "a snapshot older than the threshold is not healthy" \
 if grep -q "STALE" "$work/out"; then ok "STALE reported"; else fail "an old snapshot was not reported as stale"; fi
 # The tampered copy has to fail the health check even when it is the newest:
 # a green status must mean the recovery point would actually restore.
-cp -r "$snap" "$work/snapshots-tampered"
+cp -RP "$snap" "$work/snapshots-tampered"
 printf 'corrupted\n' >> "$work/snapshots-tampered/botmod.json"
 expect_fail "a corrupt snapshot is not healthy" \
   env BOTMOD_STATE_BACKUP_DIR="$work/snapshots-tampered" BOTMOD_BACKUP_MAX_AGE_HOURS=999999 bash "$STATUS"

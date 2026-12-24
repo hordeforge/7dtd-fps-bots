@@ -96,7 +96,7 @@ rollback() {
 }
 trap rollback ERR
 # "$SRC/." not "$SRC"/*: a dotfile in the payload is payload, not a glob miss.
-cp -r "$SRC/." "$STAGE/"
+cp -RP "$SRC/." "$STAGE/"
 if [[ ! -f "$STAGE/BotMod.dll" ]]; then
   echo "ERROR: staged payload is missing BotMod.dll; nothing was installed" >&2
   exit 1

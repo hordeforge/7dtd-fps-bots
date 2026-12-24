@@ -63,7 +63,7 @@ EPOCH="$((EPOCH - EPOCH % 2))"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-cp -r "$SRC" "$STAGE/BotMod"
+cp -RP "$SRC" "$STAGE/BotMod"
 
 # Integrity manifest inside the archive: sha256 of every payload file except
 # itself, in `sha256sum -c` format (run it inside the extracted directory).
