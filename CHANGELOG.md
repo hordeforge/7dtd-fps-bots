@@ -33,6 +33,7 @@ Cutting a release, in this order:
   compiles the shipped `bundle.js`. CI pins Bun 1.5.0.
 - ruff moves to 0.17.8, and the scripts pass shellcheck 0.12: copies say how they treat symlinks
   (`cp -RP`), and the snapshot check in `restore-state.sh` no longer depends on pipe timing.
+- `make check` type checks the Python tools with `uv check` (new `make lint-types`; needs uv).
 
 ## [0.11.0] - 2026-12-21
 

@@ -1,5 +1,5 @@
-# Offline GA tooling (tools/ga). Not a CI gate: `make check` runs ruff via
-# uv tool install, and no workflow installs this file. Install into a
+# Offline GA tooling (tools/ga). CI installs this file only to type check
+# (scripts/lint-types.sh); it never runs these tools. Install into a
 # project-local venv (tools/ga/README.md "How to run").
 #
 # Ranges, not exact pins, and there is no lockfile: these tools run a trainer

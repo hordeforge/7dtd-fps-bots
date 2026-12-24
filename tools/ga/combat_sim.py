@@ -86,7 +86,7 @@ def loadout_pick(rng: int, n_weapons: int):
 def _forward(w, x, y, relu):
     # Hidden activation per call: tanh is what ships (BotNeuralBrain.cs); relu is
     # the sweep alternative (harness.ACTIVATION=1 -> simulate_match_relu).
-    h = np.empty(HIDDEN, dtype=numba.float32)
+    h = np.empty(HIDDEN, dtype=np.float32)
     for hi in range(HIDDEN):
         s = w[W1_LEN + hi]
         base = hi * INPUTS
@@ -220,17 +220,17 @@ def _simulate(w, seed, n_bots, n_zombies, max_ticks, bot_skill, w_opp, n_evolved
     assert n_bots <= 16  # noqa: S101 -- fail-loud guard for an njit kernel, not a test assertion
     assert n_zombies <= 16  # noqa: S101 -- same
     # state arrays (stack allocated)
-    bx = np.empty(16, dtype=numba.float32)
-    by = np.empty(16, dtype=numba.float32)
-    bhp = np.empty(16, dtype=numba.float32)
-    bweapon = np.empty(16, dtype=numba.int64)
-    bskill = np.empty(16, dtype=numba.float32)
-    balive = np.empty(16, dtype=numba.boolean)
+    bx = np.empty(16, dtype=np.float32)
+    by = np.empty(16, dtype=np.float32)
+    bhp = np.empty(16, dtype=np.float32)
+    bweapon = np.empty(16, dtype=np.int64)
+    bskill = np.empty(16, dtype=np.float32)
+    balive = np.empty(16, dtype=np.bool_)
     # zombies
-    zx = np.empty(16, dtype=numba.float32)
-    zy = np.empty(16, dtype=numba.float32)
-    zhp = np.empty(16, dtype=numba.float32)
-    zalive = np.empty(16, dtype=numba.boolean)
+    zx = np.empty(16, dtype=np.float32)
+    zy = np.empty(16, dtype=np.float32)
+    zhp = np.empty(16, dtype=np.float32)
+    zalive = np.empty(16, dtype=np.bool_)
 
     rng = seed & 0xFFFFFFFF
     # init bots at random ring positions around 40,40 (or fixed separation for duels)
@@ -279,13 +279,13 @@ def _simulate(w, seed, n_bots, n_zombies, max_ticks, bot_skill, w_opp, n_evolved
     camp_ticks = 0
     total_ticks = 0
     # per-bot reaction / burst / ammo state (ammo parity with Bot.cs)
-    burst_left = np.empty(16, dtype=numba.int64)
-    burst_cd = np.empty(16, dtype=numba.float32)
-    reaction_cd = np.empty(16, dtype=numba.float32)
-    ammo = np.empty(16, dtype=numba.int64)
-    reload_cd = np.empty(16, dtype=numba.float32)
-    reserve = np.empty(16, dtype=numba.int64)
-    spread = np.empty(16, dtype=numba.float32)
+    burst_left = np.empty(16, dtype=np.int64)
+    burst_cd = np.empty(16, dtype=np.float32)
+    reaction_cd = np.empty(16, dtype=np.float32)
+    ammo = np.empty(16, dtype=np.int64)
+    reload_cd = np.empty(16, dtype=np.float32)
+    reserve = np.empty(16, dtype=np.int64)
+    spread = np.empty(16, dtype=np.float32)
     for i in range(n_bots):
         burst_left[i] = WEAPON_BURST_MIN[bweapon[i]]
         burst_cd[i] = 0.0
@@ -295,17 +295,17 @@ def _simulate(w, seed, n_bots, n_zombies, max_ticks, bot_skill, w_opp, n_evolved
         reserve[i] = WEAPON_MAG[bweapon[i]] * AMMO_RESERVE_MULT
         spread[i] = 0.0
         reload_cd[i] = 0.0
-    last_x = np.empty(16, dtype=numba.float32)
-    last_y = np.empty(16, dtype=numba.float32)
+    last_x = np.empty(16, dtype=np.float32)
+    last_y = np.empty(16, dtype=np.float32)
     for i in range(n_bots):
         last_x[i] = bx[i]
         last_y[i] = by[i]
-    stuck = np.zeros(16, dtype=numba.int64)
+    stuck = np.zeros(16, dtype=np.int64)
 
     dt = 0.05
     env = env_pin if env_pin >= 0 else (seed % 5)
-    y_raw = np.empty(5, dtype=numba.float32)
-    x_obs = np.empty(INPUTS, dtype=numba.float32)
+    y_raw = np.empty(5, dtype=np.float32)
+    x_obs = np.empty(INPUTS, dtype=np.float32)
 
     use_opp = w_opp is not None
 

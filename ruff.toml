@@ -49,11 +49,8 @@
 # change every seeded run's results, so it is a behavior change, not a lint
 # fix)
 #
-# Type checking is not a gate. mypy over tools/ga + scripts is clean of real
-# findings (the rest are missing third-party stubs for numpy, numba, matplotlib
-# and PIL), but it is not wired into `make check`: the gate would have to
-# install tools/ga/requirements.txt into a CI venv, and an unpinned local mypy
-# is not evidence that a pinned CI run passes.
+# Type checking is its own gate: scripts/lint-types.sh runs ty through
+# `uv check` with tools/ga/requirements.txt installed.
 # Promoted 2026-09-28 (each group proven clean by `ruff check --select <G> .`
 # over the whole Python surface, after the findings it did raise were fixed
 # in the same change):

@@ -22,9 +22,9 @@ import combat_sim as _cs
 _simulate = _cs.simulate_match
 _simulate_relu = _cs.simulate_match_relu
 # harness activation flag (0 tanh, 1 relu): set by sweep/evolve
-ACTIVATION = 0
+ACTIVATION: int = 0
 # curriculum flag ("mixed" canonical; pvp_first/horde_first gate early gens via evolve.py)
-CURRICULUM = "mixed"
+CURRICULUM: str = "mixed"
 # scalarization weights (tunable: fitness sweep + evolve.py --fit-* thread via these)
 FIT_ELO = 0.55
 FIT_ECON = 0.25

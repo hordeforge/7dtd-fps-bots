@@ -350,7 +350,7 @@ make test SUITE=lcg # one suite (SUITE="lcg bottext" for several)
 make build         # full build: BotMod.dll + web bundle into dist/BotMod
 make package       # reproducible zip of dist/BotMod -> dist/BotMod-<version>.zip
 make verify-reproducible  # build and package twice, then compare bytes
-make check         # what CI runs (preflight, shellcheck, yamllint, vnu HTML lint, type check/lint/bundle freshness, ruff, test-recovery)
+make check         # what CI runs (preflight, shellcheck, yamllint, vnu HTML lint, panel type check/lint/bundle freshness, ruff, Python types, test-recovery)
 make ci            # the full local gate: make check then make test
 make coverage      # line coverage of the pure-BCL suites (needs the dotnet SDK + dotnet-coverage)
 ```
@@ -381,7 +381,7 @@ CI runs `make check` plus `scripts/test-idempotency.sh`; `make ci` is the same
 pair locally. The workflow installs
 mono for it, and the pinned ruff and yamllint for `make lint-python` and
 `make lint-yaml` via `uv tool install`; `make preflight` names the tools
-`make check` needs (shellcheck, yamllint, java, bun, ruff, curl) and where
+`make check` needs (shellcheck, yamllint, java, bun, ruff, uv, curl) and where
 their pins live, and fails when the installed ruff or yamllint is not the
 pinned one, so a version that lints differently than CI is caught before a
 push. Locally
